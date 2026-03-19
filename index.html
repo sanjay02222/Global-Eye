@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance System - Global Eye Education Consultancy</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+    <div class="logo-container">
+        <img src="logo.png" alt="Global Eye Logo" onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';">
+        <div id="logo-fallback" class="logo-fallback" aria-hidden="true">GE</div>
+        <div class="consultancy-info">
+            <h1>GLOBAL EYE</h1>
+            <p>Education Consultancy Pvt. Ltd.</p>
+            <div class="location-line">Milanchowk, Butwal, Nepal</div>
+        </div>
+    </div>
+    <div class="user-profile">
+        <div class="header-status-card">
+            <div class="header-status-top">
+                <span id="today-date-label">Today</span>
+                <span id="office-status-badge" class="header-badge">Checking...</span>
+            </div>
+            <div class="header-status-bottom">
+                <span><i class="fas fa-calendar-day"></i> <span id="today-day-label">Loading date...</span></span>
+                <span><i class="fas fa-cloud-sun"></i> <span id="weather-label">Weather loading...</span></span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<nav>
+    <button id="user-btn" class="active" type="button">Employee Portal</button>
+    <button id="admin-btn" type="button">Admin Dashboard</button>
+</nav>
+
+<div class="container">
+    
+    <!-- EMPLOYEE SECTION -->
+    <div id="user-section" class="card">
+        <div class="portal-layout">
+            <section class="portal-home">
+                <div class="portal-home-hero">
+                    <p class="hero-kicker">Homepage</p>
+                    <h2>Consultancy Notice Board</h2>
+                    <p>Stay updated with the latest office notices, announcements, and shared photos from Global Eye.</p>
+                </div>
+
+                <div class="homepage-section">
+                    <div class="homepage-header-row">
+                        <h3>Latest</h3>
+                    </div>
+                    <div id="homepage-gallery" class="homepage-gallery">
+                        <!-- gallery injected -->
+                    </div>
+                </div>
+            </section>
+
+            <section class="portal-attendance">
+                <h2>Daily Attendance</h2>
+                <div class="time-display" id="clock">00:00:00</div>
+                <div id="portal-notification" class="notification-toast" aria-live="polite"></div>
+
+                <div id="employee-login">
+                    <p>Enter your attendance ID to clock in/out:</p>
+                    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                        <input type="text" id="attendanceIdInput" placeholder="e.g. GE-2024-08" style="padding:10px; font-size:16px; width:220px;" />
+                        <button class="btn btn-login" id="employeeLoginBtn" type="button">Submit</button>
+                    </div>
+                    <p id="login-message" style="margin-top:12px; color:#555;"></p>
+                    <div class="portal-note">
+                        Each attendance entry signs out automatically after submission, so the next employee can enter their own ID right away.
+                    </div>
+                </div>
+
+                <div id="employee-dashboard" style="display:none; margin-top:20px; text-align:center;">
+                    <div class="dashboard-employee-card">
+                        <div id="employee-dashboard-photo"></div>
+                        <div class="dashboard-employee-meta">
+                            <p>Employee: <strong id="employee-name"></strong> (<span id="employee-attendance-id"></span>)</p>
+                            <p class="dashboard-greeting">Ready to record today&apos;s attendance.</p>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-login" id="clockInBtn" type="button">Clock In</button>
+                        <button class="btn btn-logout" id="clockOutBtn" type="button">Clock Out</button>
+                    </div>
+                    <div class="portal-actions">
+                        <button class="btn btn-secondary" id="leaveToggleBtn" type="button">Leave Request</button>
+                        <button class="btn btn-secondary" id="useDifferentEmployeeBtn" type="button">Use Different Employee ID</button>
+                    </div>
+                    <div style="margin-top:20px;">
+                        <p id="today-status" style="font-size:14px; color:#555;"></p>
+                        <p style="margin-top:10px; font-size:14px; color:#666;">Office Hours: 10:00 AM - 5:00 PM</p>
+                    </div>
+                    <div class="inline-panel recent-checkins-panel">
+                        <h4>Recent Check In</h4>
+                        <div id="recent-checkins-list" class="recent-checkins-list">
+                            <!-- recent check-ins injected -->
+                        </div>
+                    </div>
+                    <div id="leave-panel" class="inline-panel" style="display:none;">
+                        <h3>Leave Request</h3>
+                        <form onsubmit="submitLeaveRequest(event)">
+                            <div class="inline-grid">
+                                <div>
+                                    <label for="leaveStartDate">Start Date</label>
+                                    <input type="date" id="leaveStartDate" required />
+                                </div>
+                                <div>
+                                    <label for="leaveEndDate">End Date</label>
+                                    <input type="date" id="leaveEndDate" required />
+                                </div>
+                            </div>
+                            <div style="margin-top:12px;">
+                                <label for="leaveReason">Reason</label>
+                                <textarea id="leaveReason" placeholder="Explain why you are requesting leave..." required></textarea>
+                            </div>
+                            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+                                <button class="btn btn-login" type="submit">Submit Leave Request</button>
+                                <button class="btn btn-secondary" id="cancelLeaveBtn" type="button">Cancel</button>
+                            </div>
+                            <p id="leave-request-message" style="margin-top:10px; font-size:13px; color:#555;"></p>
+                        </form>
+                    </div>
+                    <div id="employee-leave-history" class="inline-panel" style="display:none;">
+                        <h4>Your Leave Requests</h4>
+                        <table id="employee-leave-table">
+                            <thead>
+                                <tr>
+                                    <th>Dates</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- employee leave rows injected -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ADMIN SECTION -->
+    <div id="admin-section" class="card" style="display: none;">
+        <div id="admin-login-view" class="admin-login-card">
+            <h2>Admin Access</h2>
+            <p style="color:#555; line-height:1.6;">Use the admin ID and password to open the dashboard. For now, both are set to <strong>user</strong>.</p>
+            <form onsubmit="adminLogin(event)">
+                <input type="text" id="adminUserId" placeholder="Admin ID" autocomplete="username" required />
+                <input type="password" id="adminPassword" placeholder="Password" autocomplete="current-password" required />
+                <button class="btn btn-login" type="submit">Open Dashboard</button>
+            </form>
+            <p id="admin-login-message" style="margin-top:14px; font-size:14px; color:#555;"></p>
+        </div>
+
+        <div id="admin-dashboard-view" style="display:none;">
+            <div class="admin-header">
+                <h2>Admin Dashboard</h2>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn btn-secondary" type="button" onclick="adminLogout()">Lock Admin</button>
+                    <button class="btn btn-print" onclick="window.print()"><i class="fas fa-print"></i> Print Report</button>
+                </div>
+            </div>
+
+            <div class="admin-tabs" style="display:flex; gap:10px; margin-bottom:20px;">
+                <button class="tab-btn" onclick="showAdminTab('homepage')">Homepage</button>
+                <button class="tab-btn active" onclick="showAdminTab('attendance')">Attendance Report</button>
+                <button class="tab-btn" onclick="showAdminTab('employees')">Employees</button>
+                <button class="tab-btn" onclick="showAdminTab('leave')">Leave Requests</button>
+            </div>
+
+            <div id="homepage-tab" class="admin-tab" style="display:none;">
+                <h3>Homepage Manager</h3>
+                <p style="font-size:14px; color:#555;">Publish notices and upload homepage photos that employees can see on the portal homepage.</p>
+
+                <div class="inline-panel">
+                    <h4>Post Notice</h4>
+                    <form onsubmit="addHomepageNotice(event)">
+                        <div class="inline-grid">
+                            <div>
+                                <label for="noticeTitle">Notice Title</label>
+                                <input type="text" id="noticeTitle" placeholder="Office Meeting" required />
+                            </div>
+                        </div>
+                        <div style="margin-top:12px;">
+                            <label for="noticeBody">Notice Message</label>
+                            <textarea id="noticeBody" placeholder="Write the notice for employees..." required></textarea>
+                        </div>
+                        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+                            <button class="btn btn-login" type="submit">Publish Notice</button>
+                        </div>
+                        <p id="notice-form-message" style="margin-top:10px; font-size:13px; color:#555;"></p>
+                    </form>
+                </div>
+
+                <div class="inline-panel">
+                    <h4>Upload Homepage Photo</h4>
+                    <form onsubmit="addHomepagePhoto(event)">
+                        <div class="inline-grid">
+                            <div>
+                                <label for="homepagePhotoTitle">Photo Caption</label>
+                                <input type="text" id="homepagePhotoTitle" placeholder="Seminar Highlights" required />
+                            </div>
+                            <div>
+                                <label for="homepagePhotoInput">Select Photo</label>
+                                <input type="file" id="homepagePhotoInput" accept="image/*" required />
+                                <input type="hidden" id="homepagePhotoData" value="" />
+                            </div>
+                        </div>
+                        <div class="form-preview-row">
+                            <div id="homepage-photo-preview"></div>
+                            <span>The uploaded image will appear on the homepage gallery.</span>
+                        </div>
+                        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+                            <button class="btn btn-login" type="submit">Upload Photo</button>
+                        </div>
+                        <p id="homepage-photo-message" style="margin-top:10px; font-size:13px; color:#555;"></p>
+                    </form>
+                </div>
+
+                <div class="inline-panel">
+                    <h4>Current Homepage Notices</h4>
+                    <div id="homepage-notice-admin-list" class="stack-list">
+                        <!-- admin notices injected -->
+                    </div>
+                </div>
+
+                <div class="inline-panel">
+                    <h4>Current Homepage Photos</h4>
+                    <div id="homepage-photo-admin-list" class="homepage-gallery admin-gallery">
+                        <!-- admin photos injected -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="attendance-tab" class="admin-tab">
+                <h3>Attendance Records</h3>
+                <p style="font-size:14px; color:#555;">Records are saved in your browser. Filter by employee to view or print a specific employee attendance report.</p>
+                <div class="report-toolbar">
+                    <div class="field">
+                        <label for="reportEmployeeFilter" style="display:block; margin-bottom:6px; font-size:13px; font-weight:700; color:#4d6278;">Employee Filter</label>
+                        <select id="reportEmployeeFilter" onchange="renderAttendanceTable()">
+                            <option value="">All employees</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" type="button" onclick="clearAttendanceFilter()">Show All</button>
+                    <button class="btn btn-print" type="button" onclick="printSelectedEmployeeReport()"><i class="fas fa-print"></i> Print Selected Employee Report</button>
+                </div>
+                <table id="attendance-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Emp ID</th>
+                            <th>Employee Name</th>
+                            <th>Clock In</th>
+                            <th>Clock Out</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- attendance rows injected -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="employees-tab" class="admin-tab" style="display:none;">
+                <h3>Manage Employees</h3>
+                <form id="employee-form" onsubmit="addOrUpdateEmployee(event)" style="margin-bottom:20px;">
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                        <input type="text" id="empName" placeholder="Employee Name" required style="flex:1; min-width:180px;" />
+                        <input type="text" id="empAttendanceId" placeholder="Attendance ID (e.g. GE-2024-08)" required style="flex:1; min-width:180px;" />
+                        <input type="file" id="empPhoto" accept="image/*" style="flex:1; min-width:220px;" />
+                        <input type="hidden" id="empPhotoData" value="" />
+                        <input type="hidden" id="empIndex" value="-1" />
+                        <button class="btn btn-login" type="submit">Save</button>
+                        <button class="btn" type="button" onclick="resetEmployeeForm()" style="background:#6c757d;">Clear</button>
+                    </div>
+                    <div class="form-preview-row">
+                        <div id="employee-photo-preview"></div>
+                        <span>Upload an employee photo so it appears during clock in and clock out.</span>
+                    </div>
+                    <p id="employee-form-message" style="margin-top:10px; font-size:13px; color:#555;"></p>
+                </form>
+
+                <table id="employees-table">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Emp ID</th>
+                            <th>Name</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- employee rows injected -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="leave-tab" class="admin-tab" style="display:none;">
+                <h3>Leave Requests</h3>
+                <p style="font-size:14px; color:#555;">Approve or reject employee leave requests from this dashboard.</p>
+                <table id="leave-requests-table">
+                    <thead>
+                        <tr>
+                            <th>Submitted</th>
+                            <th>Emp ID</th>
+                            <th>Employee Name</th>
+                            <th>Leave Dates</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- leave request rows injected -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    &copy; 2024 Global Eye Education Consultancy | Milanchowk, Butwal | Focused on Your Future.
+</footer>
+<script>
+/* App Configuration */
+const OFFICE_START_MINUTES = 10 * 60; // 10:00 AM
+const LOCAL_EMP_KEY = 'attendance_employees';
+const LOCAL_REC_KEY = 'attendance_records';
+const LOCAL_LEAVE_KEY = 'attendance_leave_requests';
+const LOCAL_HOME_KEY = 'attendance_homepage_content';
+const ADMIN_USER_ID = 'user';
+const ADMIN_PASSWORD = 'user';
+
+/* App State */
+let employees = [];
+let records = [];
+let leaveRequests = [];
+let homepageData = { notices: [], photos: [] };
+let currentEmployee = null;
+let notificationTimer = null;
+let adminAuthenticated = false;
+
+/* Shared Utilities */
+function formatTime(date) {
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+    function formatDateForHeader(date) {
+        return date.toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function toMinutes(timeStr) {
+        const [h, m] = timeStr.split(':').map(Number);
+        return h * 60 + m;
+    }
+
+    function getTodayDate() {
+        return new Date().toISOString().slice(0, 10);
+    }
+
+    function loadData() {
+        try {
+            employees = JSON.parse(localStorage.getItem(LOCAL_EMP_KEY) || '[]');
+            records = JSON.parse(localStorage.getItem(LOCAL_REC_KEY) || '[]');
+            leaveRequests = JSON.parse(localStorage.getItem(LOCAL_LEAVE_KEY) || '[]');
+            homepageData = JSON.parse(localStorage.getItem(LOCAL_HOME_KEY) || '{"notices":[],"photos":[]}');
+        } catch (e) {
+            employees = [];
+            records = [];
+            leaveRequests = [];
+            homepageData = { notices: [], photos: [] };
+        }
+
+        homepageData = {
+            notices: Array.isArray(homepageData?.notices) ? homepageData.notices : [],
+            photos: Array.isArray(homepageData?.photos) ? homepageData.photos : []
+        };
+    }
+
+    function saveData() {
+        localStorage.setItem(LOCAL_EMP_KEY, JSON.stringify(employees));
+        localStorage.setItem(LOCAL_REC_KEY, JSON.stringify(records));
+        localStorage.setItem(LOCAL_LEAVE_KEY, JSON.stringify(leaveRequests));
+        localStorage.setItem(LOCAL_HOME_KEY, JSON.stringify(homepageData));
+    }
+
+    function formatDateLabel(dateStr) {
+        if (!dateStr) return '-';
+        const date = new Date(`${dateStr}T00:00:00`);
+        return isNaN(date.getTime()) ? dateStr : date.toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function formatDateRange(startDate, endDate) {
+        if (!startDate && !endDate) return '-';
+        if (startDate === endDate || !endDate) return formatDateLabel(startDate);
+        return `${formatDateLabel(startDate)} to ${formatDateLabel(endDate)}`;
+    }
+
+    function formatDateTimeLabel(dateStr) {
+        if (!dateStr) return '-';
+        const date = new Date(dateStr);
+        return isNaN(date.getTime()) ? dateStr : date.toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function getLeaveStatusBadge(status) {
+        const normalized = (status || 'Pending').toLowerCase();
+        const className = normalized === 'approved'
+            ? 'status-approved'
+            : normalized === 'rejected'
+                ? 'status-rejected'
+                : 'status-pending';
+        const label = normalized.charAt(0).toUpperCase() + normalized.slice(1);
+        return `<span class="status-badge ${className}">${label}</span>`;
+    }
+
+    function getInitials(name) {
+        return (name || '?')
+            .split(' ')
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(part => part[0].toUpperCase())
+            .join('') || '?';
+    }
+
+    function getAvatarMarkup(employee, className = 'employee-avatar') {
+        if (employee?.photo) {
+            return `<img src="${employee.photo}" alt="${employee.name || 'Employee'} photo" class="${className}">`;
+        }
+
+        return `<div class="${className} placeholder" aria-hidden="true">${getInitials(employee?.name)}</div>`;
+    }
+
+    function updateEmployeeDashboardCard() {
+        const photoContainer = document.getElementById('employee-dashboard-photo');
+        if (!photoContainer) return;
+
+        photoContainer.innerHTML = currentEmployee ? getAvatarMarkup(currentEmployee) : '';
+    }
+
+    function updatePhotoPreview(photoData, name = 'Employee') {
+        const preview = document.getElementById('employee-photo-preview');
+        if (!preview) return;
+
+        preview.innerHTML = getAvatarMarkup({ name, photo: photoData }, 'avatar-preview');
+    }
+
+    function showNotification(type, title, text, employee = null) {
+        const notification = document.getElementById('portal-notification');
+        const icons = {
+            success: 'fa-circle-check',
+            error: 'fa-circle-exclamation',
+            info: 'fa-id-badge'
+        };
+
+        notification.className = `notification-toast ${type} show`;
+        notification.innerHTML = `
+            <div class="${employee ? 'notification-employee' : ''}">
+                ${employee ? getAvatarMarkup(employee) : ''}
+                <div>
+                    <div class="notification-title">
+                        <i class="fas ${icons[type] || icons.info}"></i>
+                        <span>${title}</span>
+                    </div>
+                    <div class="notification-text">${text}</div>
+                </div>
+            </div>
+        `;
+
+        clearTimeout(notificationTimer);
+        notificationTimer = setTimeout(() => {
+            notification.classList.remove('show');
+        }, 3800);
+    }
+
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('clock').innerText = now.toLocaleTimeString();
+        updateHeaderStatus(now);
+    }
+
+    function updateHeaderStatus(now = new Date()) {
+        const todayLabel = document.getElementById('today-date-label');
+        const dayLabel = document.getElementById('today-day-label');
+        const officeBadge = document.getElementById('office-status-badge');
+        if (!todayLabel || !dayLabel || !officeBadge) return;
+
+        todayLabel.textContent = formatDateForHeader(now);
+        dayLabel.textContent = now.toLocaleDateString([], { weekday: 'long' });
+
+        const minutes = now.getHours() * 60 + now.getMinutes();
+        const isWeekend = now.getDay() === 0 || now.getDay() === 6;
+        const isOpen = !isWeekend && minutes >= OFFICE_START_MINUTES && minutes < (17 * 60);
+
+        officeBadge.textContent = isOpen ? 'Office Open' : 'Office Closed';
+        officeBadge.className = `header-badge ${isOpen ? 'office-open' : 'office-closed'}`;
+    }
+
+    function setWeatherLabel(text) {
+        const weatherLabel = document.getElementById('weather-label');
+        if (weatherLabel) {
+            weatherLabel.textContent = text;
+        }
+    }
+
+    function getWeatherDescription(code) {
+        const descriptions = {
+            0: 'Clear sky',
+            1: 'Mainly clear',
+            2: 'Partly cloudy',
+            3: 'Cloudy',
+            45: 'Foggy',
+            48: 'Foggy',
+            51: 'Light drizzle',
+            53: 'Drizzle',
+            55: 'Heavy drizzle',
+            61: 'Light rain',
+            63: 'Rain',
+            65: 'Heavy rain',
+            71: 'Light snow',
+            73: 'Snow',
+            75: 'Heavy snow',
+            80: 'Rain showers',
+            81: 'Rain showers',
+            82: 'Heavy showers',
+            95: 'Thunderstorm'
+        };
+
+        return descriptions[code] || 'Weather unavailable';
+    }
+
+    function loadWeather() {
+        if (!navigator.geolocation) {
+            setWeatherLabel('Weather unavailable');
+            return;
+        }
+
+        setWeatherLabel('Fetching weather...');
+
+        navigator.geolocation.getCurrentPosition((position) => {
+            const { latitude, longitude } = position.coords;
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&forecast_days=1`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const current = data?.current;
+                    if (!current) {
+                        setWeatherLabel('Weather unavailable');
+                        return;
+                    }
+
+                    const label = `${getWeatherDescription(current.weather_code)}, ${Math.round(current.temperature_2m)}°C`;
+                    setWeatherLabel(label);
+                })
+                .catch(() => {
+                    setWeatherLabel('Weather unavailable');
+                });
+        }, () => {
+            setWeatherLabel('Location blocked');
+        }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
+    }
+
+    function renderRecentCheckins() {
+        const container = document.getElementById('recent-checkins-list');
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        const recent = records
+            .filter(record => record.clockIn)
+            .slice()
+            .sort((a, b) => `${b.date} ${b.clockIn}`.localeCompare(`${a.date} ${a.clockIn}`))
+            .slice(0, 5);
+
+        if (!recent.length) {
+            container.innerHTML = '<div class="empty-state">No recent check-ins yet.</div>';
+            return;
+        }
+
+        recent.forEach(record => {
+            const employee = findEmployeeByAttendanceId(record.attendanceId) || { name: 'Unknown', attendanceId: record.attendanceId };
+            const item = document.createElement('div');
+            item.className = 'recent-checkin-item';
+            item.innerHTML = `
+                <div class="recent-checkin-main">
+                    ${getAvatarMarkup(employee, 'table-avatar')}
+                    <div class="recent-checkin-text">
+                        <strong>${employee.name}</strong>
+                        <p>${record.attendanceId} | ${formatDateLabel(record.date)}</p>
+                    </div>
+                </div>
+                <div class="recent-checkin-time">${record.clockIn}</div>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function showSection(section) {
+        const userSection = document.getElementById('user-section');
+        const adminSection = document.getElementById('admin-section');
+        const userBtn = document.getElementById('user-btn');
+        const adminBtn = document.getElementById('admin-btn');
+
+        if (section === 'user') {
+            userSection.style.display = 'block';
+            adminSection.style.display = 'none';
+            userBtn.classList.add('active');
+            adminBtn.classList.remove('active');
+        } else {
+            userSection.style.display = 'none';
+            adminSection.style.display = 'block';
+            adminBtn.classList.add('active');
+            userBtn.classList.remove('active');
+            renderAdminAccess();
+        }
+    }
+
+    function renderAdminAccess() {
+        document.getElementById('admin-login-view').style.display = adminAuthenticated ? 'none' : 'block';
+        document.getElementById('admin-dashboard-view').style.display = adminAuthenticated ? 'block' : 'none';
+
+        if (adminAuthenticated) {
+            showAdminTab('attendance');
+            renderLeaveRequestsTable();
+            renderHomepageAdmin();
+        }
+    }
+
+    function adminLogin(event) {
+        event.preventDefault();
+        const userId = document.getElementById('adminUserId').value.trim();
+        const password = document.getElementById('adminPassword').value.trim();
+        const message = document.getElementById('admin-login-message');
+
+        if (userId === ADMIN_USER_ID && password === ADMIN_PASSWORD) {
+            adminAuthenticated = true;
+            message.textContent = 'Admin access granted.';
+            message.style.color = '#28a745';
+            renderAdminAccess();
+            return;
+        }
+
+        adminAuthenticated = false;
+        message.textContent = 'Invalid admin ID or password.';
+        message.style.color = '#d63384';
+    }
+
+    function adminLogout() {
+        adminAuthenticated = false;
+        document.getElementById('adminUserId').value = '';
+        document.getElementById('adminPassword').value = '';
+        document.getElementById('admin-login-message').textContent = 'Admin panel locked.';
+        document.getElementById('admin-login-message').style.color = '#555';
+        renderAdminAccess();
+    }
+
+    function showAdminTab(tab) {
+        const homepageTab = document.getElementById('homepage-tab');
+        const attendanceTab = document.getElementById('attendance-tab');
+        const employeesTab = document.getElementById('employees-tab');
+        const leaveTab = document.getElementById('leave-tab');
+        const tabs = document.querySelectorAll('.admin-tabs .tab-btn');
+
+        tabs.forEach(btn => btn.classList.remove('active'));
+
+        if (tab === 'homepage') {
+            homepageTab.style.display = 'block';
+            attendanceTab.style.display = 'none';
+            employeesTab.style.display = 'none';
+            leaveTab.style.display = 'none';
+            tabs[0]?.classList.add('active');
+        } else if (tab === 'employees') {
+            homepageTab.style.display = 'none';
+            attendanceTab.style.display = 'none';
+            employeesTab.style.display = 'block';
+            leaveTab.style.display = 'none';
+            tabs[2]?.classList.add('active');
+        } else if (tab === 'leave') {
+            homepageTab.style.display = 'none';
+            attendanceTab.style.display = 'none';
+            employeesTab.style.display = 'none';
+            leaveTab.style.display = 'block';
+            tabs[3]?.classList.add('active');
+        } else {
+            homepageTab.style.display = 'none';
+            attendanceTab.style.display = 'block';
+            employeesTab.style.display = 'none';
+            leaveTab.style.display = 'none';
+            tabs[1]?.classList.add('active');
+        }
+    }
+
+    function renderHomepageBoard() {
+        const galleryContainer = document.getElementById('homepage-gallery');
+        if (!galleryContainer) return;
+
+        galleryContainer.innerHTML = '';
+
+        const photos = homepageData.photos
+            .slice()
+            .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+        if (!photos.length) {
+            galleryContainer.innerHTML = '<div class="empty-state">No homepage photos uploaded yet.</div>';
+        } else {
+            const track = document.createElement('div');
+            track.className = 'homepage-gallery-track';
+
+            const scrollingPhotos = photos.length > 1 ? [...photos, ...photos] : photos;
+            scrollingPhotos.forEach(item => {
+                const card = document.createElement('article');
+                card.className = 'homepage-photo-card';
+                card.innerHTML = `
+                    <img src="${item.photo}" alt="${escapeHtml(item.title)}">
+                    <div class="homepage-photo-caption">${escapeHtml(item.title)}</div>
+                `;
+                track.appendChild(card);
+            });
+
+            galleryContainer.appendChild(track);
+        }
+    }
+
+    function renderHomepageAdmin() {
+        const noticeList = document.getElementById('homepage-notice-admin-list');
+        const photoList = document.getElementById('homepage-photo-admin-list');
+        if (!noticeList || !photoList) return;
+
+        noticeList.innerHTML = '';
+        photoList.innerHTML = '';
+
+        const notices = homepageData.notices
+            .slice()
+            .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        const photos = homepageData.photos
+            .slice()
+            .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+        if (!notices.length) {
+            noticeList.innerHTML = '<div class="empty-state">No homepage notices created yet.</div>';
+        } else {
+            notices.forEach(item => {
+                const originalIndex = homepageData.notices.findIndex(notice => notice.id === item.id);
+                const block = document.createElement('div');
+                block.className = 'admin-home-item';
+                block.innerHTML = `
+                    <div>
+                        <h5>${escapeHtml(item.title)}</h5>
+                        <p>${escapeHtml(item.body)}</p>
+                        <div class="notice-meta">Posted ${formatDateTimeLabel(item.createdAt)}</div>
+                    </div>
+                    <button class="action-btn delete" type="button" onclick="deleteHomepageNotice(${originalIndex})">Delete</button>
+                `;
+                noticeList.appendChild(block);
+            });
+        }
+
+        if (!photos.length) {
+            photoList.innerHTML = '<div class="empty-state">No homepage photos uploaded yet.</div>';
+        } else {
+            photos.forEach(item => {
+                const originalIndex = homepageData.photos.findIndex(photo => photo.id === item.id);
+                const card = document.createElement('article');
+                card.className = 'homepage-photo-card';
+                card.innerHTML = `
+                    <img src="${item.photo}" alt="${escapeHtml(item.title)}">
+                    <div class="homepage-photo-caption">${escapeHtml(item.title)}</div>
+                    <div class="photo-card-actions">
+                        <button class="action-btn delete" type="button" onclick="deleteHomepagePhoto(${originalIndex})">Delete</button>
+                    </div>
+                `;
+                photoList.appendChild(card);
+            });
+        }
+    }
+
+    function findEmployeeByAttendanceId(attendanceId) {
+        return employees.find(emp => emp.attendanceId.toUpperCase() === attendanceId.toUpperCase());
+    }
+
+    function findTodayRecord(employee) {
+        const today = getTodayDate();
+        return records.find(r => r.attendanceId === employee.attendanceId && r.date === today);
+    }
+
+    function updateDashboardStatus() {
+        const statusEl = document.getElementById('today-status');
+        const record = currentEmployee ? findTodayRecord(currentEmployee) : null;
+
+        if (!currentEmployee) {
+            statusEl.textContent = '';
+            return;
+        }
+
+        if (!record || (!record.clockIn && !record.clockOut)) {
+            statusEl.textContent = 'You have not clocked in yet today.';
+            return;
+        }
+
+        const parts = [];
+        if (record.clockIn) {
+            parts.push(`Clock In: ${record.clockIn}`);
+            const minutes = toMinutes(record.clockIn);
+            if (minutes > OFFICE_START_MINUTES) {
+                const late = minutes - OFFICE_START_MINUTES;
+                parts.push(`(Late by ${late}m)`);
+            }
+        }
+        if (record.clockOut) {
+            parts.push(`Clock Out: ${record.clockOut}`);
+        }
+
+        statusEl.textContent = parts.join(' | ');
+    }
+
+function renderEmployeeLeaveRequests() {
+    const tbody = document.querySelector('#employee-leave-table tbody');
+    if (!tbody) return;
+
+        tbody.innerHTML = '';
+
+        if (!currentEmployee) {
+            const row = document.createElement('tr');
+            row.innerHTML = '<td colspan="3" style="text-align:center; color:#555;">Log in to view your leave requests.</td>';
+            tbody.appendChild(row);
+            return;
+        }
+
+        const relevant = leaveRequests
+            .filter(item => item.attendanceId === currentEmployee.attendanceId)
+            .sort((a, b) => (b.submittedAt || '').localeCompare(a.submittedAt || ''));
+
+        if (!relevant.length) {
+            const row = document.createElement('tr');
+            row.innerHTML = '<td colspan="3" style="text-align:center; color:#555;">No leave requests submitted yet.</td>';
+            tbody.appendChild(row);
+            return;
+        }
+
+        relevant.forEach(item => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${formatDateRange(item.startDate, item.endDate)}</td>
+                <td>${item.reason}</td>
+                <td>${getLeaveStatusBadge(item.status)}</td>
+                <td>${item.adminRemarks || '-'}</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function toggleLeavePanel(showPanel) {
+        const leavePanel = document.getElementById('leave-panel');
+        const leaveHistory = document.getElementById('employee-leave-history');
+        const leaveMessage = document.getElementById('leave-request-message');
+
+        if (!leavePanel || !leaveHistory) return;
+
+        leavePanel.style.display = showPanel ? 'block' : 'none';
+        leaveHistory.style.display = showPanel ? 'block' : 'none';
+
+        if (!showPanel && leaveMessage) {
+            leaveMessage.textContent = '';
+        }
+
+        if (showPanel) {
+            renderEmployeeLeaveRequests();
+        }
+    }
+
+    function logoutEmployee() {
+        currentEmployee = null;
+        document.getElementById('employee-login').style.display = 'block';
+        document.getElementById('employee-dashboard').style.display = 'none';
+        document.getElementById('employee-name').innerText = '';
+        document.getElementById('employee-attendance-id').innerText = '';
+        updateEmployeeDashboardCard();
+        document.getElementById('attendanceIdInput').value = '';
+        document.getElementById('login-message').textContent = '';
+        document.getElementById('today-status').textContent = '';
+        document.getElementById('leave-request-message').textContent = '';
+        document.getElementById('leaveStartDate').value = '';
+        document.getElementById('leaveEndDate').value = '';
+        document.getElementById('leaveReason').value = '';
+        renderEmployeeLeaveRequests();
+        toggleLeavePanel(false);
+        document.getElementById('attendanceIdInput').focus();
+    }
+
+    function employeeLogin() {
+        const attendanceId = document.getElementById('attendanceIdInput').value.trim().toUpperCase();
+        const messageEl = document.getElementById('login-message');
+
+        if (!attendanceId) {
+            messageEl.textContent = 'Please enter your attendance ID.';
+            messageEl.style.color = '#d63384';
+            showNotification('error', 'Attendance ID required', 'Enter a valid employee attendance ID before submitting.');
+            return;
+        }
+
+        const employee = findEmployeeByAttendanceId(attendanceId);
+        if (!employee) {
+            messageEl.textContent = 'Attendance ID not found. Please contact your admin.';
+            messageEl.style.color = '#d63384';
+            showNotification('error', 'Employee not found', `No employee record matches ID ${attendanceId}.`);
+            return;
+        }
+
+        currentEmployee = employee;
+        messageEl.textContent = '';
+        document.getElementById('employee-login').style.display = 'none';
+        document.getElementById('employee-dashboard').style.display = 'block';
+        document.getElementById('employee-name').innerText = employee.name;
+        document.getElementById('employee-attendance-id').innerText = employee.attendanceId;
+        updateEmployeeDashboardCard();
+        document.getElementById('attendanceIdInput').value = employee.attendanceId;
+        updateDashboardButtons();
+        updateDashboardStatus();
+        toggleLeavePanel(false);
+        showNotification('info', 'Employee verified', `${employee.name} is ready to record attendance.`, employee);
+    }
+
+function updateDashboardButtons() {
+    const record = currentEmployee ? findTodayRecord(currentEmployee) : null;
+    const inBtn = document.getElementById('clockInBtn');
+    const outBtn = document.getElementById('clockOutBtn');
+
+    if (!inBtn || !outBtn) return;
+
+    if (!record || !record.clockIn) {
+        inBtn.disabled = false;
+        outBtn.disabled = true;
+    } else {
+            inBtn.disabled = true;
+            outBtn.disabled = !!record.clockOut;
+        }
+    }
+
+function clockIn() {
+    if (!currentEmployee) {
+        showNotification('error', 'Employee required', 'Log in with an employee attendance ID before clocking in.');
+        return;
+    }
+    const now = new Date();
+    const time = formatTime(now);
+    const today = getTodayDate();
+
+        let record = findTodayRecord(currentEmployee);
+        if (!record) {
+            record = { attendanceId: currentEmployee.attendanceId, date: today, clockIn: time, clockOut: '' };
+            records.push(record);
+        } else {
+            record.clockIn = time;
+        }
+
+        saveData();
+        updateDashboardButtons();
+        updateDashboardStatus();
+        renderAttendanceTable();
+        renderRecentCheckins();
+        showNotification('success', `Welcome to the office, ${currentEmployee.name}`, `Have a great time ahead. Clock-in recorded at ${time}.`, currentEmployee);
+        logoutEmployee();
+    }
+
+function clockOut() {
+    if (!currentEmployee) {
+        showNotification('error', 'Employee required', 'Log in with an employee attendance ID before clocking out.');
+        return;
+    }
+    const now = new Date();
+    const time = formatTime(now);
+    const record = findTodayRecord(currentEmployee);
+
+        if (!record || !record.clockIn) {
+            showNotification('error', 'Clock-in required', 'This employee must clock in before clocking out.');
+            return;
+        }
+
+        record.clockOut = time;
+        saveData();
+        updateDashboardButtons();
+        updateDashboardStatus();
+        renderAttendanceTable();
+        renderRecentCheckins();
+        showNotification('success', `Thank you, ${currentEmployee.name}`, `Clock-out recorded at ${time}.`, currentEmployee);
+        logoutEmployee();
+    }
+
+    function renderEmployeesTable() {
+        const tbody = document.querySelector('#employees-table tbody');
+        tbody.innerHTML = '';
+        populateEmployeeFilter();
+
+        if (!employees.length) {
+            const row = document.createElement('tr');
+            row.innerHTML = '<td colspan="4" style="text-align:center; color:#555;">No employees added yet.</td>';
+            tbody.appendChild(row);
+            return;
+        }
+
+        employees.forEach((emp, idx) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${getAvatarMarkup(emp, 'table-avatar')}</td>
+                <td>${emp.attendanceId}</td>
+                <td>${emp.name}</td>
+                <td>
+                    <button class="action-btn edit" onclick="editEmployee(${idx})">Edit</button>
+                    <button class="action-btn delete" onclick="deleteEmployee(${idx})">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function renderAttendanceTable() {
+        const tbody = document.querySelector('#attendance-table tbody');
+        const selectedEmployeeId = document.getElementById('reportEmployeeFilter')?.value || '';
+        tbody.innerHTML = '';
+
+        const filteredRecords = selectedEmployeeId
+            ? records.filter(record => record.attendanceId === selectedEmployeeId)
+            : records.slice();
+
+        if (!filteredRecords.length) {
+            const row = document.createElement('tr');
+            row.innerHTML = '<td colspan="7" style="text-align:center; color:#555;">No attendance records found for the current filter.</td>';
+            tbody.appendChild(row);
+            return;
+        }
+
+        const indexed = filteredRecords.map((r) => ({ record: r, index: records.indexOf(r) }));
+        const sorted = indexed.sort((a, b) => (b.record.date + (b.record.clockIn || '')).localeCompare(a.record.date + (a.record.clockIn || '')));
+        sorted.forEach(({ record, index }) => {
+            const employee = findEmployeeByAttendanceId(record.attendanceId) || { name: 'Unknown' };
+            const status = getRecordStatus(record);
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${record.date}</td>
+                <td>${record.attendanceId}</td>
+                <td>${employee.name}</td>
+                <td>${record.clockIn || '-'}</td>
+                <td>${record.clockOut || '-'}</td>
+                <td>${status}</td>
+                <td><button class="action-btn delete" onclick="deleteRecord(${index})">Delete</button></td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function populateEmployeeFilter() {
+        const select = document.getElementById('reportEmployeeFilter');
+        if (!select) return;
+
+        const currentValue = select.value;
+        select.innerHTML = '<option value="">All employees</option>';
+
+        employees
+            .slice()
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .forEach(emp => {
+                const option = document.createElement('option');
+                option.value = emp.attendanceId;
+                option.textContent = `${emp.name} (${emp.attendanceId})`;
+                select.appendChild(option);
+            });
+
+        select.value = employees.some(emp => emp.attendanceId === currentValue) ? currentValue : '';
+    }
+
+    function clearAttendanceFilter() {
+        const select = document.getElementById('reportEmployeeFilter');
+        if (select) {
+            select.value = '';
+        }
+        renderAttendanceTable();
+    }
+
+    function printSelectedEmployeeReport() {
+        const selectedEmployeeId = document.getElementById('reportEmployeeFilter')?.value || '';
+        if (!selectedEmployeeId) {
+            alert('Select an employee first to print a specific attendance report.');
+            return;
+        }
+
+        const employee = findEmployeeByAttendanceId(selectedEmployeeId);
+        const employeeRecords = records
+            .filter(record => record.attendanceId === selectedEmployeeId)
+            .sort((a, b) => (a.date + (a.clockIn || '')).localeCompare(b.date + (b.clockIn || '')));
+
+        if (!employeeRecords.length) {
+            alert('No attendance records are available for the selected employee.');
+            return;
+        }
+
+        const printWindow = window.open('', '_blank', 'width=900,height=700');
+        if (!printWindow) {
+            alert('Unable to open the print preview. Please allow pop-ups for this page.');
+            return;
+        }
+
+        const rows = employeeRecords.map(record => `
+            <tr>
+                <td>${escapeHtml(record.date)}</td>
+                <td>${escapeHtml(record.clockIn || '-')}</td>
+                <td>${escapeHtml(record.clockOut || '-')}</td>
+                <td>${getRecordStatus(record)}</td>
+            </tr>
+        `).join('');
+
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <title>Attendance Report - ${escapeHtml(employee?.name || selectedEmployeeId)}</title>
+                <style>
+                    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 28px; color: #222; }
+                    h1 { margin-bottom: 6px; color: #005696; }
+                    p { margin: 4px 0 14px; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+                    th, td { border: 1px solid #d7d7d7; padding: 10px; text-align: left; }
+                    th { background: #005696; color: #fff; }
+                    .status-late { color: #e31e24; font-weight: 700; }
+                </style>
+            </head>
+            <body>
+                <h1>Attendance Report</h1>
+                <p><strong>Employee:</strong> ${escapeHtml(employee?.name || 'Unknown')}</p>
+                <p><strong>Attendance ID:</strong> ${escapeHtml(selectedEmployeeId)}</p>
+                <p><strong>Total Records:</strong> ${employeeRecords.length}</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Clock In</th>
+                            <th>Clock Out</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
+        printWindow.focus();
+        setTimeout(() => {
+            printWindow.print();
+        }, 250);
+    }
+
+    function getRecordStatus(record) {
+        if (!record.clockIn) {
+            return '<span style="color:#dc3545;font-weight:600;">No Clock In</span>';
+        }
+        const minutes = toMinutes(record.clockIn);
+        const late = Math.max(0, minutes - OFFICE_START_MINUTES);
+        if (late > 0) {
+            return `<span class="status-late">Late (${late}m)</span>`;
+        }
+        return '<span style="color:green;font-weight:600;">On Time</span>';
+    }
+
+    function submitLeaveRequest(event) {
+        event.preventDefault();
+        if (!currentEmployee) return;
+
+        const startDate = document.getElementById('leaveStartDate').value;
+        const endDate = document.getElementById('leaveEndDate').value;
+        const reason = document.getElementById('leaveReason').value.trim();
+        const message = document.getElementById('leave-request-message');
+
+        if (!startDate || !endDate || !reason) {
+            message.textContent = 'Please fill in all leave request fields.';
+            message.style.color = '#d63384';
+            return;
+        }
+
+        if (endDate < startDate) {
+            message.textContent = 'End date cannot be earlier than the start date.';
+            message.style.color = '#d63384';
+            return;
+        }
+
+        leaveRequests.push({
+            id: `LR-${Date.now()}`,
+            attendanceId: currentEmployee.attendanceId,
+            startDate,
+            endDate,
+            reason,
+            submittedAt: new Date().toISOString(),
+            status: 'Pending',
+            adminRemarks: ''
+        });
+
+        saveData();
+        renderEmployeeLeaveRequests();
+        renderLeaveRequestsTable();
+
+        document.getElementById('leaveStartDate').value = '';
+        document.getElementById('leaveEndDate').value = '';
+        document.getElementById('leaveReason').value = '';
+        message.textContent = 'Leave request submitted successfully.';
+        message.style.color = '#198754';
+        toggleLeavePanel(true);
+        showNotification('success', 'Leave request submitted', 'Your leave request has been sent to the admin for review.', currentEmployee);
+    }
+
+    function renderLeaveRequestsTable() {
+        const tbody = document.querySelector('#leave-requests-table tbody');
+        if (!tbody) return;
+
+        tbody.innerHTML = '';
+
+        if (!leaveRequests.length) {
+            const row = document.createElement('tr');
+            row.innerHTML = '<td colspan="8" style="text-align:center; color:#555;">No leave requests submitted yet.</td>';
+            tbody.appendChild(row);
+            return;
+        }
+
+        const sorted = leaveRequests
+            .slice()
+            .sort((a, b) => (b.submittedAt || '').localeCompare(a.submittedAt || ''));
+
+        sorted.forEach(item => {
+            const employee = findEmployeeByAttendanceId(item.attendanceId) || { name: 'Unknown' };
+            const isPending = (item.status || 'Pending') === 'Pending';
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${formatDateLabel((item.submittedAt || '').slice(0, 10))}</td>
+                <td>${item.attendanceId}</td>
+                <td>${employee.name}</td>
+                <td>${formatDateRange(item.startDate, item.endDate)}</td>
+                <td>${item.reason}</td>
+                <td>${getLeaveStatusBadge(item.status)}</td>
+                <td>${item.adminRemarks || '-'}</td>
+                <td>
+                    <button class="action-btn approve" onclick="startLeaveReview('${item.id}', 'Approved')" ${isPending ? '' : 'disabled'}>Approve</button>
+                    <button class="action-btn reject" onclick="startLeaveReview('${item.id}', 'Rejected')" ${isPending ? '' : 'disabled'}>Reject</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function startLeaveReview(requestId, status) {
+        const request = leaveRequests.find(item => item.id === requestId);
+        if (!request) return;
+
+        const existingRemarks = request.adminRemarks || '';
+        const remarks = prompt(`Add remarks for this ${status.toLowerCase()} leave request:`, existingRemarks);
+
+        if (remarks === null) {
+            return;
+        }
+
+        updateLeaveRequestStatus(requestId, status, remarks.trim());
+    }
+
+    function updateLeaveRequestStatus(requestId, status, remarks = '') {
+        const request = leaveRequests.find(item => item.id === requestId);
+        if (!request) return;
+
+        request.status = status;
+        request.adminRemarks = remarks;
+        request.reviewedAt = new Date().toISOString();
+        saveData();
+        renderLeaveRequestsTable();
+        renderEmployeeLeaveRequests();
+    }
+
+    function addHomepageNotice(event) {
+        event.preventDefault();
+        const titleInput = document.getElementById('noticeTitle');
+        const bodyInput = document.getElementById('noticeBody');
+        const message = document.getElementById('notice-form-message');
+        const title = titleInput.value.trim();
+        const body = bodyInput.value.trim();
+
+        if (!title || !body) {
+            message.textContent = 'Please provide both notice title and message.';
+            message.style.color = '#d63384';
+            return;
+        }
+
+        homepageData.notices.push({
+            id: `NOTICE-${Date.now()}`,
+            title,
+            body,
+            createdAt: new Date().toISOString()
+        });
+
+        saveData();
+        renderHomepageBoard();
+        renderHomepageAdmin();
+        titleInput.value = '';
+        bodyInput.value = '';
+        message.textContent = 'Notice published to the homepage.';
+        message.style.color = '#198754';
+    }
+
+    function addHomepagePhoto(event) {
+        event.preventDefault();
+        const titleInput = document.getElementById('homepagePhotoTitle');
+        const photoDataInput = document.getElementById('homepagePhotoData');
+        const fileInput = document.getElementById('homepagePhotoInput');
+        const message = document.getElementById('homepage-photo-message');
+        const title = titleInput.value.trim();
+        const photo = photoDataInput.value;
+
+        if (!title || !photo) {
+            message.textContent = 'Please add both a photo caption and image file.';
+            message.style.color = '#d63384';
+            return;
+        }
+
+        homepageData.photos.push({
+            id: `PHOTO-${Date.now()}`,
+            title,
+            photo,
+            createdAt: new Date().toISOString()
+        });
+
+        saveData();
+        renderHomepageBoard();
+        renderHomepageAdmin();
+        titleInput.value = '';
+        photoDataInput.value = '';
+        fileInput.value = '';
+        document.getElementById('homepage-photo-preview').innerHTML = '';
+        message.textContent = 'Homepage photo uploaded successfully.';
+        message.style.color = '#198754';
+    }
+
+    function deleteHomepageNotice(index) {
+        if (index < 0 || index >= homepageData.notices.length) return;
+        if (!confirm('Delete this homepage notice?')) return;
+        homepageData.notices.splice(index, 1);
+        saveData();
+        renderHomepageBoard();
+        renderHomepageAdmin();
+    }
+
+    function deleteHomepagePhoto(index) {
+        if (index < 0 || index >= homepageData.photos.length) return;
+        if (!confirm('Delete this homepage photo?')) return;
+        homepageData.photos.splice(index, 1);
+        saveData();
+        renderHomepageBoard();
+        renderHomepageAdmin();
+    }
+
+    function addOrUpdateEmployee(event) {
+        event.preventDefault();
+        const nameInput = document.getElementById('empName');
+        const idInput = document.getElementById('empAttendanceId');
+        const photoDataInput = document.getElementById('empPhotoData');
+        const indexInput = document.getElementById('empIndex');
+        const message = document.getElementById('employee-form-message');
+
+        const name = nameInput.value.trim();
+        const attendanceId = idInput.value.trim().toUpperCase();
+        const photo = photoDataInput.value;
+        const idx = Number(indexInput.value);
+
+        if (!name || !attendanceId) {
+            message.textContent = 'Please provide both name and attendance ID.';
+            message.style.color = '#d63384';
+            return;
+        }
+
+        const duplicate = employees.find((emp, i) => emp.attendanceId === attendanceId && i !== idx);
+        if (duplicate) {
+            message.textContent = 'An employee with this attendance ID already exists.';
+            message.style.color = '#d63384';
+            return;
+        }
+
+        if (idx >= 0 && idx < employees.length) {
+            employees[idx].name = name;
+            employees[idx].attendanceId = attendanceId;
+            employees[idx].photo = photo;
+            message.textContent = 'Employee updated.';
+        } else {
+            employees.push({ name, attendanceId, photo });
+            message.textContent = 'Employee added.';
+        }
+
+        message.style.color = '#28a745';
+        saveData();
+        renderEmployeesTable();
+        resetEmployeeForm();
+    }
+
+    function resetEmployeeForm() {
+        document.getElementById('empName').value = '';
+        document.getElementById('empAttendanceId').value = '';
+        document.getElementById('empPhoto').value = '';
+        document.getElementById('empPhotoData').value = '';
+        document.getElementById('empIndex').value = '-1';
+        document.getElementById('employee-form-message').textContent = '';
+        updatePhotoPreview('', 'Employee');
+    }
+
+    function editEmployee(index) {
+        const emp = employees[index];
+        document.getElementById('empName').value = emp.name;
+        document.getElementById('empAttendanceId').value = emp.attendanceId;
+        document.getElementById('empPhoto').value = '';
+        document.getElementById('empPhotoData').value = emp.photo || '';
+        document.getElementById('empIndex').value = index;
+        document.getElementById('employee-form-message').textContent = 'Editing employee. Modify and click Save.';
+        updatePhotoPreview(emp.photo || '', emp.name);
+        showSection('admin');
+        showAdminTab('employees');
+    }
+
+    function deleteEmployee(index) {
+        if (!confirm('Delete this employee? This will not remove their attendance records.')) return;
+        employees.splice(index, 1);
+        saveData();
+        renderEmployeesTable();
+        renderAttendanceTable();
+        renderLeaveRequestsTable();
+    }
+
+function deleteRecord(index) {
+    if (!confirm('Delete this attendance record?')) return;
+    records.splice(index, 1);
+    saveData();
+    renderAttendanceTable();
+    renderRecentCheckins();
+}
+
+function bindUIEvents() {
+    document.getElementById('user-btn')?.addEventListener('click', () => showSection('user'));
+    document.getElementById('admin-btn')?.addEventListener('click', () => showSection('admin'));
+    document.getElementById('employeeLoginBtn')?.addEventListener('click', employeeLogin);
+    document.getElementById('clockInBtn')?.addEventListener('click', clockIn);
+    document.getElementById('clockOutBtn')?.addEventListener('click', clockOut);
+    document.getElementById('leaveToggleBtn')?.addEventListener('click', () => toggleLeavePanel(true));
+    document.getElementById('useDifferentEmployeeBtn')?.addEventListener('click', logoutEmployee);
+    document.getElementById('cancelLeaveBtn')?.addEventListener('click', () => toggleLeavePanel(false));
+}
+
+window.addEventListener('load', () => {
+    loadData();
+    showSection('user');
+    updateClock();
+        setInterval(updateClock, 1000);
+    loadWeather();
+
+    renderEmployeesTable();
+    renderAttendanceTable();
+    renderRecentCheckins();
+    renderLeaveRequestsTable();
+    renderEmployeeLeaveRequests();
+    renderHomepageBoard();
+    renderHomepageAdmin();
+    bindUIEvents();
+
+    document.getElementById('attendanceIdInput').addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+                employeeLogin();
+            }
+        });
+
+        document.getElementById('empPhoto').addEventListener('change', (event) => {
+            const file = event.target.files?.[0];
+            if (!file) {
+                document.getElementById('empPhotoData').value = '';
+                updatePhotoPreview('', document.getElementById('empName').value.trim() || 'Employee');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                const photoData = typeof reader.result === 'string' ? reader.result : '';
+                document.getElementById('empPhotoData').value = photoData;
+                updatePhotoPreview(photoData, document.getElementById('empName').value.trim() || 'Employee');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('empName').addEventListener('input', () => {
+            updatePhotoPreview(
+                document.getElementById('empPhotoData').value,
+                document.getElementById('empName').value.trim() || 'Employee'
+            );
+        });
+
+        document.getElementById('homepagePhotoInput')?.addEventListener('change', (event) => {
+            const file = event.target.files?.[0];
+            const preview = document.getElementById('homepage-photo-preview');
+            const dataInput = document.getElementById('homepagePhotoData');
+            const title = document.getElementById('homepagePhotoTitle').value.trim() || 'Homepage Photo';
+
+            if (!file) {
+                dataInput.value = '';
+                preview.innerHTML = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                const photoData = typeof reader.result === 'string' ? reader.result : '';
+                dataInput.value = photoData;
+                preview.innerHTML = getAvatarMarkup({ name: title, photo: photoData }, 'avatar-preview');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('homepagePhotoTitle')?.addEventListener('input', () => {
+            const preview = document.getElementById('homepage-photo-preview');
+            const photoData = document.getElementById('homepagePhotoData').value;
+            const title = document.getElementById('homepagePhotoTitle').value.trim() || 'Homepage Photo';
+            if (!preview || !photoData) return;
+            preview.innerHTML = getAvatarMarkup({ name: title, photo: photoData }, 'avatar-preview');
+        });
+
+        updatePhotoPreview('', 'Employee');
+        renderAdminAccess();
+    });
+
+window.showSection = showSection;
+window.adminLogin = adminLogin;
+window.adminLogout = adminLogout;
+window.showAdminTab = showAdminTab;
+window.employeeLogin = employeeLogin;
+window.clockIn = clockIn;
+window.clockOut = clockOut;
+window.logoutEmployee = logoutEmployee;
+window.submitLeaveRequest = submitLeaveRequest;
+window.toggleLeavePanel = toggleLeavePanel;
+window.clearAttendanceFilter = clearAttendanceFilter;
+window.printSelectedEmployeeReport = printSelectedEmployeeReport;
+window.addOrUpdateEmployee = addOrUpdateEmployee;
+window.resetEmployeeForm = resetEmployeeForm;
+window.editEmployee = editEmployee;
+window.deleteEmployee = deleteEmployee;
+window.deleteRecord = deleteRecord;
+window.addHomepageNotice = addHomepageNotice;
+window.addHomepagePhoto = addHomepagePhoto;
+window.deleteHomepageNotice = deleteHomepageNotice;
+window.deleteHomepagePhoto = deleteHomepagePhoto;
+window.startLeaveReview = startLeaveReview;
+window.updateLeaveRequestStatus = updateLeaveRequestStatus;
+</script>
+
+</body>
+</html>
